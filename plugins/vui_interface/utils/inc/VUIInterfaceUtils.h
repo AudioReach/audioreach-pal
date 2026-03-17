@@ -39,7 +39,6 @@
 #include <cstring>
 #include <cstdlib>
 #include <cstdint>
-
 #ifdef __cplusplus
 extern "C" {
 #endif

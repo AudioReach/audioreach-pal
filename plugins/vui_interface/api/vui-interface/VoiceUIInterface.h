@@ -162,7 +162,8 @@ typedef enum {
     PARAM_MMAP_BYTES_TO_READ = 41,
     PARAM_HIST_BUFFER_VAD = 42,
     PARAM_SSTAGE_MMA_DETECTION_RESULT = 43,
-    PARAM_ID_MAX = 44,
+    PARAM_SH_MEM_TS = 44,
+    PARAM_ID_MAX = 45,
     // custom param id should be in format like
     // PARAM_ID_MAX + x
 } intf_param_id_t;

@@ -69,6 +69,7 @@
 #define CONF_LEVELS_INTF_VERSION_0002 0x02
 #define HIST_CAP_DATA_FLOW_BIT 1 << 0
 #define HIST_CAP_VAD_ENABLE_BIT 1 << 1
+#define SH_MEM_TS_ENABLE_BIT 1 << 2
 
 std::map<st_module_type_t, std::vector<std::shared_ptr<VoiceUIInterface>>>
     SVAInterface::intf_map_;
@@ -218,6 +219,7 @@ SVAInterface::SVAInterface(st_module_type_t module_type) {
     sound_model_info_ = new SoundModelInfo();
     mma_mode_bit_config_ = 0;
     hist_buffer_vad_ = 0;
+    sh_mem_ts_enable_ = 0;
     memset(&default_buf_config_, 0, sizeof(default_buf_config_));
     std::memset(&deregister_model_, 0, sizeof(deregister_model_));
     std::memset(&buffering_config_, 0, sizeof(buffering_config_));
@@ -550,6 +552,8 @@ int32_t SVAInterface::GetParameter(intf_param_id_t param_id,
         case PARAM_HIST_BUFFER_VAD:
             param->data = &hist_buffer_vad_;
             break;
+        case PARAM_SH_MEM_TS:
+            param->data = &sh_mem_ts_enable_;
         default:
             ALOGE("%s: %d: Unsupported param id %d",
                 __func__, __LINE__, param_id);
@@ -4074,6 +4078,8 @@ int32_t SVAInterface::RegisterModel(void *s,
                                                                HIST_CAP_DATA_FLOW_BIT);
                         hist_buffer_vad_ = (*(uint32_t *)(*iter).data &
                                            HIST_CAP_VAD_ENABLE_BIT) ? 1 : 0;
+                        sh_mem_ts_enable_ = (*(uint32_t *)(*iter).data &
+                                           SH_MEM_TS_ENABLE_BIT) ? 1 : 0;
                         ALOGI("%s: %d: data flow mode updated to flag as %d, vad: %d",
                               __func__, __LINE__, hist_cap_mode_config_.data_flow_mode,
                               hist_buffer_vad_);

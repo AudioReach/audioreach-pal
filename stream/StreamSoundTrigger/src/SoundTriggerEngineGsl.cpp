@@ -2199,7 +2199,7 @@ int32_t SoundTriggerEngineGsl::UpdateSessionPayload(StreamSoundTrigger *s, st_pa
             ses_param_id = PAL_PARAM_ID_VOICEUI_SET_PARAM;
             break;
         case HIST_CAP_ENABLE_TS:
-            vui_intf_->GetParameter(PARAM_HIST_BUFFER_VAD, &intf_param);
+            vui_intf_->GetParameter(PARAM_SH_MEM_TS, &intf_param);
             if (intf_param.data == nullptr) {
                 PAL_ERR(LOG_TAG, "Failed to get vad enable/disable param");
                 return -EINVAL;

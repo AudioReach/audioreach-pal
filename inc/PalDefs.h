@@ -915,6 +915,7 @@ typedef enum {
     PAL_PARAM_ID_SDZ_USER_CUE_DISABLE = 115,
     PAL_PARAM_ID_VOICEUI_SET_PARAM = 116,
     PAL_PARAM_ID_SH_ENABLE_TS = 117,
+    PAL_PARAM_ID_AUDIO_ZOOM_FACTOR = 118,
 } pal_param_id_type_t;
 
 /** HDMI/DP */

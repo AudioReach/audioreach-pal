@@ -520,7 +520,7 @@ private:
     uint64_t onResourceAvailCookie;
 
     static bool isQmpEnabled;
-    static bool mixerClosed;
+    static std::atomic_bool mixerClosed;
     enum card_status_t cardState;
     //bool ssrStarted = false;
     /* Variable to cache a2dp suspended state for a2dp device */

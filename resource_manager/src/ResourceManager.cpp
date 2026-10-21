@@ -465,7 +465,7 @@ std::queue<card_status_t> ResourceManager::msgQ;
 std::condition_variable ResourceManager::cv;
 std::thread ResourceManager::workerThread;
 std::thread ResourceManager::mixerEventTread;
-bool ResourceManager::mixerClosed = false;
+std::atomic_bool ResourceManager::mixerClosed{false};
 int ResourceManager::mixerEventRegisterCount = 0;
 int ResourceManager::wake_lock_fd = -1;
 int ResourceManager::wake_unlock_fd = -1;
@@ -3711,6 +3711,11 @@ void ResourceManager::mixerEventWaitThreadLoop(
         PAL_VERBOSE(LOG_TAG, "going to wait for event");
         ret = mixer_wait_event(mixer, -1);
         PAL_VERBOSE(LOG_TAG, "mixer_wait_event returns %d", ret);
+        if (mixerClosed.load(std::memory_order_acquire)) {
+            PAL_INFO(LOG_TAG, "mixerClosed, closed mixerEventWaitThreadLoop");
+            return;
+        }
+
         if (ret <= 0) {
             PAL_DBG(LOG_TAG, "mixer_wait_event err! ret = %d", ret);
         } else if (ret > 0) {
@@ -3727,7 +3732,7 @@ void ResourceManager::mixerEventWaitThreadLoop(
                 PAL_DBG(LOG_TAG, "mixer_read failed, ret = %d", ret);
             }
         }
-        if (ResourceManager::mixerClosed) {
+        if (mixerClosed.load(std::memory_order_acquire)) {
             PAL_INFO(LOG_TAG, "mixerClosed, closed mixerEventWaitThreadLoop");
             return;
         }
@@ -5049,15 +5054,23 @@ int ResourceManager::getPcmDeviceId(int deviceId)
 void ResourceManager::deinit()
 {
     card_status_t state = CARD_STATUS_NONE;
+    std::string wakeMixerName = "wakeupMixerEvent";
 
-    mixerClosed = true;
+    mixerClosed.store(true, std::memory_order_release);
+    if (audio_virt_mixer) {
+        struct mixer_ctl *wake_ctl = mixer_get_ctl_by_name(
+            audio_virt_mixer, wakeMixerName.c_str());
+        if (wake_ctl)
+            mixer_ctl_set_value(wake_ctl, 0, 1);
+    }
+
+    if (mixerEventTread.joinable()) {
+        mixerEventTread.join();
+    }
     mixer_close(audio_virt_mixer);
     mixer_close(audio_hw_mixer);
     if (audio_route) {
        audio_route_free(audio_route);
-    }
-    if (mixerEventTread.joinable()) {
-        mixerEventTread.join();
     }
     PAL_DBG(LOG_TAG, "Mixer event thread joined");
     if (sndmon)

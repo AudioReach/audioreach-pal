@@ -5055,6 +5055,8 @@ void ResourceManager::deinit()
 {
     card_status_t state = CARD_STATUS_NONE;
     std::string wakeMixerName = "wakeupMixerEvent";
+    struct pal_device dattr{};
+    std::shared_ptr<Device> dev = nullptr;
 
     mixerClosed.store(true, std::memory_order_release);
     if (audio_virt_mixer) {
@@ -5093,6 +5095,17 @@ void ResourceManager::deinit()
         socPerithread.join();
     }
 #endif
+
+    // Wakeup Speaker Protection calibration thread
+    dattr.id = PAL_DEVICE_OUT_SPEAKER;
+    dev = Device::getInstance(&dattr, rm);
+    if (dev) {
+        pal_param_device_connection_t conn{};
+        dev->deinit(conn);
+    } else {
+        PAL_DBG(LOG_TAG, "Speaker instance not exist");
+    }
+
     deviceInfo.clear();
     listAllBackEndIds.clear();
     sndDeviceNameLUT.clear();

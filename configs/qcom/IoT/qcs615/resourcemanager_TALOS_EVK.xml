@@ -150,6 +150,9 @@
                 <name>PAL_STREAM_DEEP_BUFFER</name>
                 <ec_enable>1</ec_enable>
             </usecase>
+            <usecase>
+                <name>PAL_STREAM_RAW</name>
+            </usecase>
         </in-device>
         <out-device>
             <id>PAL_DEVICE_OUT_WIRED_HEADSET</id>

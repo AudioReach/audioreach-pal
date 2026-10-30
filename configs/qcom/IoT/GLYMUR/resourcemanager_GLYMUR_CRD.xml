@@ -247,6 +247,9 @@
                 <name>PAL_STREAM_DEEP_BUFFER</name>
                 <ec_enable>1</ec_enable>
             </usecase>
+            <usecase>
+                <name>PAL_STREAM_RAW</name>
+            </usecase>
         <!--Uncomment these lines instead of above lines if needing to enable EC per custom key
             <usecase>
                 <name>PAL_STREAM_DEEP_BUFFER</name>

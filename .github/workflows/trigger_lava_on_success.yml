@@ -103,7 +103,7 @@ jobs:
       checks: write
       pull-requests: write
       statuses: write
-    uses: Audioreach/audioreach-workflows/.github/workflows/test.yml@master
+    uses: Audioreach/audioreach-workflows/.github/workflows/test.yml@ci
     secrets:
       LAVATOKEN: ${{ secrets.LAVATOKEN }}
     with:

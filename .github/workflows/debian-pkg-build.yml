@@ -39,7 +39,7 @@ jobs:
       - name: Checkout packaging repo (${{ matrix.pkg_branch }})
         uses: actions/checkout@v4
         with:
-          repository: ${{ vars.PKG_REPO_GITHUB_NAME }}
+          repository: qualcomm-linux/pkg-${{ github.event.repository.name }}
           ref: ${{ matrix.pkg_branch }}
           path: ${{ env.PKG_DIR }}
 

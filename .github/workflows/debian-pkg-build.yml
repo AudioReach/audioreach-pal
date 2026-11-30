@@ -18,6 +18,9 @@ jobs:
   deb-build:
     name: Build .deb (${{ matrix.distro }})
     runs-on: ubuntu-24.04-arm        # native arm64 runner (has Docker); packages are built for arm64
+    env:
+      SRC_DIR: ${{ github.event.repository.name }}
+      PKG_DIR: pkg-${{ github.event.repository.name }}
     strategy:
       fail-fast: false               # one distro failing does not cancel the other
       matrix:
@@ -31,14 +34,14 @@ jobs:
       - name: Checkout source (this PR)
         uses: actions/checkout@v4
         with:
-          path: audioreach-pal
+          path: ${{ env.SRC_DIR }}
 
       - name: Checkout packaging repo (${{ matrix.pkg_branch }})
         uses: actions/checkout@v4
         with:
-          repository: qualcomm-linux/pkg-audioreach-pal
+          repository: ${{ vars.PKG_REPO_GITHUB_NAME }}
           ref: ${{ matrix.pkg_branch }}
-          path: pkg-audioreach-pal
+          path: ${{ env.PKG_DIR }}
 
       - name: Checkout docker-pkg-build
         uses: actions/checkout@v4
@@ -48,8 +51,8 @@ jobs:
 
       - name: Copy debian/ into the source tree
         run: |
-          rm -rf audioreach-pal/debian
-          cp -r pkg-audioreach-pal/debian audioreach-pal/
+          rm -rf "${SRC_DIR}/debian"
+          cp -r "${PKG_DIR}/debian" "${SRC_DIR}/"
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -66,7 +69,7 @@ jobs:
         run: |
           python3 docker-pkg-build/docker_deb_build.py \
             --distro "${{ matrix.distro }}" \
-            --source-dir "${{ github.workspace }}/audioreach-pal" \
+            --source-dir "${GITHUB_WORKSPACE}/${SRC_DIR}" \
             --output-dir "${{ github.workspace }}/debout-${{ matrix.distro }}" \
             --no-update-check \
             --skip-gbp

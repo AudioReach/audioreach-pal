@@ -46,7 +46,6 @@
 #include "apm_api.h"
 #include <tinyalsa/asoundlib.h>
 #include <sound/asound.h>
-#include "gsl_intf.h"
 
 static constexpr const char* const COMPRESS_SND_DEV_NAME_PREFIX = "COMPRESS";
 static constexpr const char* const PCM_SND_DEV_NAME_PREFIX = "PCM";
@@ -1038,8 +1037,8 @@ int SessionAlsaUtils::getModuleInstanceId(struct mixer *mixer, int device, const
     struct mixer_ctl *ctl;
     int ctl_len = 0,ret = 0, i;
     void *payload;
-    struct gsl_tag_module_info *tag_info;
-    struct gsl_tag_module_info_entry *tag_entry;
+    struct agm_tag_module_info_list *tag_info;
+    struct agm_tag_info *tag_entry;
     int offset = 0;
     std::shared_ptr<ResourceManager> rm = ResourceManager::getInstance();
 
@@ -1081,21 +1080,21 @@ int SessionAlsaUtils::getModuleInstanceId(struct mixer *mixer, int device, const
         free(mixer_str);
         return ret;
     }
-    tag_info = (struct gsl_tag_module_info *)payload;
+    tag_info = (struct agm_tag_module_info_list *)payload;
     PAL_DBG(LOG_TAG, "num of tags associated with stream %d is %d\n", device, tag_info->num_tags);
     ret = -EINVAL;
-    tag_entry = (struct gsl_tag_module_info_entry *)(&tag_info->tag_module_entry[0]);
+    tag_entry = (struct agm_tag_info *)(&tag_info->tag_info_list[0]);
     offset = 0;
     for (i = 0; i < tag_info->num_tags; i++) {
-        tag_entry += offset/sizeof(struct gsl_tag_module_info_entry);
+        tag_entry += offset/sizeof(struct agm_tag_info);
 
         PAL_DBG(LOG_TAG, "tag id[%d] = 0x%x, num_modules = 0x%x\n", i, tag_entry->tag_id, tag_entry->num_modules);
-        offset = sizeof(struct gsl_tag_module_info_entry) + (tag_entry->num_modules * sizeof(struct gsl_module_id_info_entry));
+        offset = sizeof(struct agm_tag_info) + (tag_entry->num_modules * sizeof(struct agm_module_id_iid_map));
         if (tag_entry->tag_id == tag_id) {
-            struct gsl_module_id_info_entry *mod_info_entry;
+            struct agm_module_id_iid_map *mod_info_entry;
 
             if (tag_entry->num_modules) {
-                 mod_info_entry = &tag_entry->module_entry[0];
+                 mod_info_entry = &tag_entry->mid_iid_list[0];
                  *miid = mod_info_entry->module_iid;
                  PAL_DBG(LOG_TAG, "MIID is 0x%x\n", *miid);
                  ret = 0;
@@ -1122,8 +1121,8 @@ int SessionAlsaUtils::getModuleInstanceId(struct mixer *mixer, int device, const
     struct mixer_ctl *ctl;
     int ctl_len = 0,ret = -1, i;
     void *payload;
-    struct gsl_tag_module_info *tag_info;
-    struct gsl_tag_module_info_entry *tag_entry;
+    struct agm_tag_module_info_list *tag_info;
+    struct agm_tag_info *tag_entry;
     int offset = 0;
     std::shared_ptr<ResourceManager> rm = ResourceManager::getInstance();
 
@@ -1165,20 +1164,20 @@ int SessionAlsaUtils::getModuleInstanceId(struct mixer *mixer, int device, const
         free(mixer_str);
         return ret;
     }
-    tag_info = (struct gsl_tag_module_info *)payload;
+    tag_info = (struct agm_tag_module_info_list *)payload;
     PAL_DBG(LOG_TAG, "num of tags associated with stream %d is %d\n", device, tag_info->num_tags);
-    tag_entry = (struct gsl_tag_module_info_entry *)(&tag_info->tag_module_entry[0]);
+    tag_entry = (struct agm_tag_info *)(&tag_info->tag_info_list[0]);
     offset = 0;
     for (i = 0; i < tag_info->num_tags; i++) {
-        tag_entry += offset/sizeof(struct gsl_tag_module_info_entry);
+        tag_entry += offset/sizeof(struct agm_tag_info);
 
         PAL_DBG(LOG_TAG, "tag id[%d] = 0x%x, num_modules = 0x%x\n", i, tag_entry->tag_id, tag_entry->num_modules);
-        offset = sizeof(struct gsl_tag_module_info_entry) + (tag_entry->num_modules * sizeof(struct gsl_module_id_info_entry));
+        offset = sizeof(struct agm_tag_info) + (tag_entry->num_modules * sizeof(struct agm_module_id_iid_map));
         if (tag_entry->tag_id == tag_id) {
-            struct gsl_module_id_info_entry *mod_info_entry;
+            struct agm_module_id_iid_map *mod_info_entry;
 
             for (int j = 0; j < tag_entry->num_modules; j++) {
-                 mod_info_entry = &tag_entry->module_entry[j];
+                 mod_info_entry = &tag_entry->mid_iid_list[j];
                  miids.push_back(mod_info_entry->module_iid); // Append MIID to vector
                  PAL_DBG(LOG_TAG, "MIID is 0x%x\n", mod_info_entry->module_iid);
             }

@@ -28,7 +28,7 @@ jobs:
           - distro: trixie           # Debian 13
             pkg_branch: qli/debian/trixie
           - distro: resolute         # Ubuntu
-            pkg_branch: qli/debian/resolute
+            pkg_branch: qcom/ubuntu/resolute
 
     steps:
       - name: Checkout source (this PR)

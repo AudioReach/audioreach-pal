@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+* Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+* SPDX-License-Identifier: BSD-3-Clause-Clear
+*
+* ATS Media Control Service (libmcs) device definitions for GLYMUR CRD.
+* File name follows PAL's sound-card rule: mcs_defs_<card extn>.xml,
+* same extension as resourcemanager_GLYMUR_CRD.xml / mixer_paths_GLYMUR_CRD.xml.
+* Back ends and mixer paths match resourcemanager_GLYMUR_CRD.xml.
+-->
+
+<mcs_defs>
+        <!-- PCM front ends owned by MCS. Must be listed in
+             "mcs_reserved_fe_ids" of resourcemanager_GLYMUR_CRD.xml so that
+             PAL (PipeWire) never allocates them. Comma separated, first
+             entry is used by the v1 PLAY/REC commands. -->
+        <mcs_fe_ids playback="110" record="111"/>
+
+        <device>
+            <!-- SPEAKER (WSA884x), same mixer path as PAL (speaker + VBAT) -->
+            <id>0xA2000001</id>
+            <snd_device_name>speaker-vbat</snd_device_name>
+            <back_end_name>CODEC_DMA-LPAIF_WSA-RX-0</back_end_name>
+            <usecase>
+            <!-- PCM_LL_PLAYBACK -->
+                <type>0xA100000E</type>
+                <!--
+                    PAL opens speaker playback with VOLUME LEVEL_15 but sets
+                    VOLUME LEVEL_0 right after start and plays with it.
+                    LEVEL_15 gives distorted audio on the WSA884x speakers.
+                -->
+                <ckv key="0xA4000000" value="0x0"/>
+                <ckv key="0xD2000000" value="0x0"/>
+            </usecase>
+        </device>
+        <device>
+            <!-- HEADPHONES (WCD9378) -->
+            <id>0xA2000002</id>
+            <snd_device_name>headphones</snd_device_name>
+            <back_end_name>CODEC_DMA-LPAIF_RXTX-RX-0</back_end_name>
+            <usecase>
+            <!-- PCM_LL_PLAYBACK -->
+                <type>0xA100000E</type>
+            </usecase>
+        </device>
+        <device>
+            <!-- HANDSET -->
+            <id>0xA2000004</id>
+            <snd_device_name>handset</snd_device_name>
+            <back_end_name>CODEC_DMA-LPAIF_WSA-RX-0</back_end_name>
+            <usecase>
+            <!-- PCM_LL_PLAYBACK -->
+                <type>0xA100000E</type>
+            </usecase>
+        </device>
+        <device>
+            <!-- SPEAKER MIC (VA DMIC) -->
+            <id>0xA3000001</id>
+            <snd_device_name>speaker-mic</snd_device_name>
+            <back_end_name>CODEC_DMA-LPAIF_VA-TX-0</back_end_name>
+            <usecase>
+            <!-- PCM_RECORD -->
+                <type>0xB1000001</type>
+                <!--
+                    PAL opens speaker mic record with VOLUME LEVEL_15 but sets
+                    VOLUME LEVEL_0 right after start and records with it.
+                    LEVEL_15 attenuates the mic by about 48 dB.
+                -->
+                <ckv key="0xA4000000" value="0x0"/>
+            </usecase>
+        </device>
+        <device>
+            <!-- HEADPHONE / HEADSET MIC (WCD9378) -->
+            <id>0xA3000003</id>
+            <snd_device_name>headset-mic</snd_device_name>
+            <back_end_name>CODEC_DMA-LPAIF_RXTX-TX-3</back_end_name>
+            <usecase>
+            <!-- PCM_RECORD -->
+                <type>0xB1000001</type>
+            </usecase>
+        </device>
+        <device>
+            <!-- HANDSET MIC (VA DMIC) -->
+            <id>0xA3000004</id>
+            <snd_device_name>handset-mic</snd_device_name>
+            <back_end_name>CODEC_DMA-LPAIF_VA-TX-0</back_end_name>
+            <usecase>
+            <!-- PCM_RECORD -->
+                <type>0xB1000001</type>
+            </usecase>
+        </device>
+</mcs_defs>

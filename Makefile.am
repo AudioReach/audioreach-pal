@@ -142,6 +142,7 @@ libpal_la_list      = ./configs/qcom/IoT/qcm6490/usecaseKvManager.xml \
                       ./configs/qcom/IoT/qcs6490/resourcemanager_QCS6490_RB3Gen2.xml \
                       ./configs/qcom/IoT/qcs9075/mixer_paths_LEMANS_EVK.xml \
                       ./configs/qcom/IoT/qcs9075/resourcemanager_LEMANS_EVK.xml \
+                      ./configs/qcom/IoT/qcs9075/mcs_defs_LEMANS_EVK.xml \
                       ./configs/qcom/IoT/shikra/mixer_paths_shikra_cqs_evk.xml \
                       ./configs/qcom/IoT/shikra/resourcemanager_shikra_cqs_evk.xml \
                       ./configs/qcom/IoT/shikra/mixer_paths_shikra_iqs_evk.xml \
@@ -155,6 +156,7 @@ libpal_la_list      = ./configs/qcom/IoT/qcm6490/usecaseKvManager.xml \
                       ./configs/qcom/IoT/sm8750/resourcemanager_SM8750_MTP.xml \
                       ./configs/qcom/IoT/GLYMUR/mixer_paths_GLYMUR_CRD.xml \
                       ./configs/qcom/IoT/GLYMUR/resourcemanager_GLYMUR_CRD.xml \
+                      ./configs/qcom/IoT/GLYMUR/mcs_defs_GLYMUR_CRD.xml \
                       ./configs/qcom/IoT/MAHUA/mixer_paths_MAHUA_CRD.xml \
                       ./configs/qcom/IoT/MAHUA/resourcemanager_MAHUA_CRD.xml \
                       ./configs/qcom/IoT/Kaanapali/mixer_paths_Kaanapali_MTP.xml \
@@ -190,6 +192,7 @@ install-data-hook:
 	ln -sf resourcemanager_QCS6490_RB3Gen2.xml $(DESTDIR)$(root_etcdir)/resourcemanager_QCM6490_IDP.xml
 	chmod  go+r $(DESTDIR)$(root_etcdir)/mixer_paths_LEMANS_EVK.xml
 	chmod  go+r $(DESTDIR)$(root_etcdir)/resourcemanager_LEMANS_EVK.xml
+	chmod  go+r $(DESTDIR)$(root_etcdir)/mcs_defs_LEMANS_EVK.xml
 	chmod  go+r $(DESTDIR)$(root_etcdir)/mixer_paths_shikra_cqs_evk.xml
 	chmod  go+r $(DESTDIR)$(root_etcdir)/resourcemanager_shikra_cqs_evk.xml
 	chmod  go+r $(DESTDIR)$(root_etcdir)/mixer_paths_shikra_iqs_evk.xml
@@ -203,6 +206,7 @@ install-data-hook:
 	chmod  go+r $(DESTDIR)$(root_etcdir)/resourcemanager_SM8750_MTP.xml
 	chmod  go+r $(DESTDIR)$(root_etcdir)/mixer_paths_GLYMUR_CRD.xml
 	chmod  go+r $(DESTDIR)$(root_etcdir)/resourcemanager_GLYMUR_CRD.xml
+	chmod  go+r $(DESTDIR)$(root_etcdir)/mcs_defs_GLYMUR_CRD.xml
 	chmod  go+r $(DESTDIR)$(root_etcdir)/mixer_paths_MAHUA_CRD.xml
 	chmod  go+r $(DESTDIR)$(root_etcdir)/resourcemanager_MAHUA_CRD.xml
 	chmod  go+r $(DESTDIR)$(root_etcdir)/mixer_paths_Kaanapali_MTP.xml

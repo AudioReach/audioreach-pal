@@ -86,6 +86,10 @@ typedef enum {
 #define AUDIO_PARAMETER_KEY_UPD_SET_CUSTOM_GAIN "upd_set_custom_gain"
 #define AUDIO_PARAMETER_KEY_DUAL_MONO "dual_mono"
 #define AUDIO_PARAMETER_KEY_SIGNAL_HANDLER "signal_handler"
+/* Comma separated list of PCM front-end ids that PAL must not allocate.
+ * Used to keep FEs free for out-of-PAL clients such as the ATS Media
+ * Control Service (libmcs). Optional: absent means no FE is reserved. */
+#define AUDIO_PARAMETER_KEY_MCS_RESERVED_FE_IDS "mcs_reserved_fe_ids"
 #define AUDIO_PARAMETER_KEY_DEVICE_MUX "device_mux_config"
 #define AUDIO_PARAMETER_KEY_UPD_DUTY_CYCLE "upd_duty_cycle_enable"
 #define AUDIO_PARAMETER_KEY_UPD_VIRTUAL_PORT "upd_virtual_port"
@@ -659,6 +663,7 @@ protected:
     static std::vector<std::pair<int32_t, std::string>> deviceLinkName;
     static std::map<std::string, std::vector <int>> frontEndIdMap;
     static std::vector<int> listAllFrontEndIds;
+    static std::vector<int> mcsReservedFeIds;
     static std::vector<std::pair<int32_t, std::string>> listAllBackEndIds;
     static std::vector<std::pair<int32_t, std::string>> sndDeviceNameLUT;
     static std::vector<deviceCap> devInfo;
@@ -914,6 +919,7 @@ public:
     static int setUpdCustomGainParam(struct str_parms *parms,char *value, int len);
     static int setDualMonoEnableParam(struct str_parms *parms,char *value, int len);
     static int setSignalHandlerEnableParam(struct str_parms *parms,char *value, int len);
+    static int setMcsReservedFeIdsParam(struct str_parms *parms,char *value, int len);
     static int setMuxconfigEnableParam(struct str_parms *parms,char *value, int len);
     static int setHapticsPriorityParam(struct str_parms *parms,char *value, int len);
     static int setHapticsDrivenParam(struct str_parms *parms,char *value, int len);

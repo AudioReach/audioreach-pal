@@ -41,6 +41,9 @@
         <param key="context_manager_enable" value ="false" />
         <param key="dual_mono" value ="false" />
         <param key="signal_handler" value ="false" />
+        <!-- PCM front ends kept out of the PAL pool for the ATS Media Control
+             Service (libmcs). Must match <mcs_fe_ids> in mcs_defs_LEMANS_EVK.xml -->
+        <param key="mcs_reserved_fe_ids" value="110,111" />
      </config_params>
      <config_max_sessions>
         <stream name="PAL_STREAM_LOW_LATENCY" max_size="8" />

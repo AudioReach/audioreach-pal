@@ -15,6 +15,8 @@ AM_CPPFLAGS += -I $(top_srcdir)/utils/src/
 AM_CPPFLAGS += -I $(top_srcdir)/utils/inc/
 AM_CPPFLAGS += -I $(top_srcdir)/api/vui-interface/
 AM_CPPFLAGS += -I $(top_srcdir)/../../
+AM_CPPFLAGS += @PALHEADERS_CFLAGS@
+AM_CPPFLAGS += @AUDIOLISTEN_CFLAGS@
 
 library_include_HEADERS = $(h_sources)
 library_includedir = $(includedir)/vui_interface_utils

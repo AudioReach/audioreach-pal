@@ -10,6 +10,7 @@ AM_CPPFLAGS += -I $(top_srcdir)/../../inc
 AM_CPPFLAGS += -I $(top_srcdir)/../../
 AM_CPPFLAGS += -I $(top_srcdir)/utils/inc/
 
+AM_CPPFLAGS += @PALHEADERS_CFLAGS@
 customva_intf_sources = $(top_srcdir)/customva_intf/src/CustomVA.cpp
 
 library_includedir = $(includedir)/customva_intf

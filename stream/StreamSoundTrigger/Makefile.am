@@ -57,7 +57,7 @@ library_includedir = $(includedir)/stream_soundtrigger
 lib_LTLIBRARIES     = libstream_soundtrigger.la
 libstream_soundtrigger_la_SOURCES   = $(stream_soundtrigger_sources)
 libstream_soundtrigger_la_LIBADD    = @GLIB_LIBS@ -lexpat
-libstream_soundtrigger_la_LIBADD    += -L${abs_top_builddir}/.libs -lpal
+libstream_soundtrigger_la_LIBADD    += -L${abs_top_builddir}/.libs -lar-pal
 libstream_soundtrigger_la_LIBADD += -L${abs_top_builddir}/session/SessionAlsaVoice/.libs -lsession_voice
 libstream_soundtrigger_la_LIBADD += -L${abs_top_builddir}/session/SessionAR/.libs -lsession_ar
 libstream_soundtrigger_la_CPPFLAGS := $(AM_CPPFLAGS)
@@ -70,7 +70,7 @@ libstream_soundtrigger_la_CPPFLAGS += -D__unused=__attribute__\(\(__unused__\)\)
 if BUILDSYSTEM_OPENWRT
 libstream_soundtrigger_la_LIBADD += -lglib-2.0 -llog
 else
-libstream_soundtrigger_la_CPPFLAGS += -DPAL_USE_SYSLOG -DLINUX_ENABLED  -DATRACE_UNSUPPORTED -DPAL_MEMLOG_UNSUPPORTED -DCARD_STATE_UNSUPPORTED -DPAL_SIGNAL_HANDLER_UNSUPPORTED -DA2DP_SINK_SUPPORTED -DVUI_DMGR_AUDIO_UNSUPPORTED -DAUDIO_FEATURE_STATS_UNSUPPORTED
+libstream_soundtrigger_la_CPPFLAGS += -DPAL_USE_SYSLOG -DLINUX_ENABLED -DQLI_SPECIFIC -DATRACE_UNSUPPORTED -DPAL_MEMLOG_UNSUPPORTED -DCARD_STATE_UNSUPPORTED -DPAL_SIGNAL_HANDLER_UNSUPPORTED -DA2DP_SINK_SUPPORTED -DVUI_DMGR_AUDIO_UNSUPPORTED -DAUDIO_FEATURE_STATS_UNSUPPORTED
 endif
 
 if CUTILS_SUPPORTED

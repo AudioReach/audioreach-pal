@@ -35,17 +35,24 @@
 //#define LOG_NDEBUG 0
 
 #include "PalCommon.h"
+#ifdef PAL_USE_SYSLOG
+#include <syslog.h>
+#define ALOGE(fmt, arg...) syslog (LOG_ERR, fmt, ##arg)
+#define ALOGI(fmt, arg...) syslog (LOG_INFO, fmt, ##arg)
+#define ALOGD(fmt, arg...) syslog (LOG_DEBUG, fmt, ##arg)
+#define ALOGV(fmt, arg...) syslog (LOG_NOTICE, fmt, ##arg)
+#else
+#include <log/log.h>
+#endif
 
 #include "CustomVA.h"
-#ifdef FEATURE_IPQ_OPENWRT
 #include <stdexcept>
 #include <cstring>
 #include <memory>
-#endif
-#ifdef PAL_CUTILS_SUPPORTED
+
+#ifndef USE_ANDROID_PROPERTIES
 #include <cutils/properties.h>
 #endif
-
 #define ST_MAX_FSTAGE_CONF_LEVEL  (100)
 #define CUSTOM_CONFIG_OPAQUE_DATA_SIZE 12
 #define CONF_LEVELS_INTF_VERSION_0002 0x02

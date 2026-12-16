@@ -1,0 +1,113 @@
+name: RPM package build
+
+# Builds the RPM of the PR source with the spec of the packaging repo
+# qualcomm-linux/pkg-rpm-<repo> (branch c10s), the way debian-pkg-build.yml
+# does for the Debian packages. The spec decides how the sources are built,
+# the PR only replaces the release tarball.
+
+on:
+  pull_request:
+    branches: [master, ci]
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: rpm-pkg-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rpm-build:
+    name: Build .rpm (CentOS Stream 10)
+    runs-on: ubuntu-24.04-arm        # native arm64 runner (has Docker); the spec is aarch64 only
+    env:
+      SRC_DIR: ${{ github.event.repository.name }}
+      PKG_DIR: pkg-rpm-${{ github.event.repository.name }}
+      PKG_BRANCH: c10s
+      BUILDER_IMAGE: ghcr.io/qualcomm-linux/rpm-builder:centos10
+      # BuildRequires (agm, spf, ...) come from the published prod repo, which is publicly readable
+      EXTRA_REPO: https://qartifactory.pe.jfrog.io/artifactory/qsc-rpm-releases/centos/10/os/$basearch
+
+    steps:
+      - name: Checkout source (this PR)
+        uses: actions/checkout@v4
+        with:
+          path: ${{ env.SRC_DIR }}
+          persist-credentials: false
+
+      - name: Checkout packaging repo (${{ env.PKG_BRANCH }})
+        uses: actions/checkout@v4
+        with:
+          repository: qualcomm-linux/pkg-rpm-${{ github.event.repository.name }}
+          ref: ${{ env.PKG_BRANCH }}
+          path: ${{ env.PKG_DIR }}
+          persist-credentials: false
+
+      - name: Checkout qcom-rpm-utils
+        uses: actions/checkout@v4
+        with:
+          repository: qualcomm-linux/qcom-rpm-utils
+          path: qcom-rpm-utils
+          persist-credentials: false
+
+      - name: Make the source tarball and the spec
+        id: prep
+        run: |
+          set -euo pipefail
+          spec="$(ls "${PKG_DIR}"/*.spec | head -n1)"
+          name="$(sed -n 's/^Name:[[:space:]]*//p' "${spec}" | head -n1)"
+
+          # The tarball and the spec must agree on the version, so take it from
+          # the source. Patches of the spec that no longer apply fail the build.
+          version="$(sed -n 's/^AC_INIT(\[[^]]*\],[[:space:]]*\[\{0,1\}\([0-9][0-9.]*\).*/\1/p' "${SRC_DIR}/configure.ac" | head -n1)"
+          if [ -z "${version}" ]; then
+            echo "::error::No version found in the AC_INIT of configure.ac"
+            exit 1
+          fi
+          echo "Package ${name}, version ${version}"
+
+          mkdir -p build
+          cp "${PKG_DIR}"/*.patch build/ 2>/dev/null || true
+          sed -E "s/^(Version:[[:space:]]*).*/\1${version}/" "${spec}" > "build/$(basename "${spec}")"
+          rm -rf "${SRC_DIR}/.git"
+          mv "${SRC_DIR}" "${name}-${version}"
+          tar -czf "build/${name}-${version}.tar.gz" "${name}-${version}"
+          echo "spec=build/$(basename "${spec}")" >> "$GITHUB_OUTPUT"
+          echo "tarball=build/${name}-${version}.tar.gz" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GHCR (pull the rpm-builder image)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build the RPMs
+        env:
+          SPEC: ${{ steps.prep.outputs.spec }}
+          TARBALL: ${{ steps.prep.outputs.tarball }}
+        run: |
+          chmod +x qcom-rpm-utils/scripts/build-rpm.sh
+          qcom-rpm-utils/scripts/build-rpm.sh \
+            --tarball "${TARBALL}" \
+            --spec "${SPEC}" \
+            --output "${GITHUB_WORKSPACE}/rpmout" \
+            --builder-image "${BUILDER_IMAGE}" \
+            --extra-repo "${EXTRA_REPO}"
+
+      - name: List the built packages and check the architecture
+        run: |
+          ls -la rpmout
+          find rpmout -name '*.rpm' ! -name '*.src.rpm' -exec rpm -qp --qf '%{NAME}: %{ARCH}\n' {} \;
+
+      - name: Upload the RPMs
+        uses: actions/upload-artifact@v4
+        with:
+          name: rpms
+          path: rpmout/
+          if-no-files-found: error
+          retention-days: 14

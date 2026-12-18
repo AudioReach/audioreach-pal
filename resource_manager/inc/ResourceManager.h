@@ -520,7 +520,8 @@ private:
     uint64_t onResourceAvailCookie;
 
     static bool isQmpEnabled;
-    static std::atomic_bool mixerClosed;
+    /* accessed with the __atomic builtins, see mixerEventWaitThreadLoop */
+    static bool mixerClosed;
     enum card_status_t cardState;
     //bool ssrStarted = false;
     /* Variable to cache a2dp suspended state for a2dp device */

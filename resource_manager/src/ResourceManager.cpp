@@ -465,7 +465,7 @@ std::queue<card_status_t> ResourceManager::msgQ;
 std::condition_variable ResourceManager::cv;
 std::thread ResourceManager::workerThread;
 std::thread ResourceManager::mixerEventTread;
-std::atomic_bool ResourceManager::mixerClosed{false};
+bool ResourceManager::mixerClosed = false;
 int ResourceManager::mixerEventRegisterCount = 0;
 int ResourceManager::wake_lock_fd = -1;
 int ResourceManager::wake_unlock_fd = -1;
@@ -3711,7 +3711,7 @@ void ResourceManager::mixerEventWaitThreadLoop(
         PAL_VERBOSE(LOG_TAG, "going to wait for event");
         ret = mixer_wait_event(mixer, -1);
         PAL_VERBOSE(LOG_TAG, "mixer_wait_event returns %d", ret);
-        if (mixerClosed.load(std::memory_order_acquire)) {
+        if (__atomic_load_n(&mixerClosed, __ATOMIC_ACQUIRE)) {
             PAL_INFO(LOG_TAG, "mixerClosed, closed mixerEventWaitThreadLoop");
             return;
         }
@@ -3732,7 +3732,7 @@ void ResourceManager::mixerEventWaitThreadLoop(
                 PAL_DBG(LOG_TAG, "mixer_read failed, ret = %d", ret);
             }
         }
-        if (mixerClosed.load(std::memory_order_acquire)) {
+        if (__atomic_load_n(&mixerClosed, __ATOMIC_ACQUIRE)) {
             PAL_INFO(LOG_TAG, "mixerClosed, closed mixerEventWaitThreadLoop");
             return;
         }
@@ -5063,7 +5063,7 @@ void ResourceManager::deinit()
     STUtilsDeinit();
 #endif
 
-    mixerClosed.store(true, std::memory_order_release);
+    __atomic_store_n(&mixerClosed, true, __ATOMIC_RELEASE);
     if (audio_virt_mixer) {
         struct mixer_ctl *wake_ctl = mixer_get_ctl_by_name(
             audio_virt_mixer, wakeMixerName.c_str());

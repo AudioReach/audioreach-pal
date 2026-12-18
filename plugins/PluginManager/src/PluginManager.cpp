@@ -15,12 +15,12 @@
 #include <cutils/properties.h>
 #endif
 
-std::mutex PluginManager::mPluginManagerMutex;
-std::vector<pm_item_t> PluginManager::registeredStreams = {};
-std::vector<pm_item_t> PluginManager::registeredSessions = {};
-std::vector<pm_item_t> PluginManager::registeredDevices = {};
-std::vector<pm_item_t> PluginManager::registeredControls = {};
-std::vector<pm_item_t> PluginManager::registeredConfigs = {};
+std::mutex& PluginManager::mPluginManagerMutex = *new std::mutex();
+std::vector<pm_item_t>& PluginManager::registeredStreams = *new std::vector<pm_item_t>();
+std::vector<pm_item_t>& PluginManager::registeredSessions = *new std::vector<pm_item_t>();
+std::vector<pm_item_t>& PluginManager::registeredDevices = *new std::vector<pm_item_t>();
+std::vector<pm_item_t>& PluginManager::registeredControls = *new std::vector<pm_item_t>();
+std::vector<pm_item_t>& PluginManager::registeredConfigs = *new std::vector<pm_item_t>();
 
 #define XML_PATH_MAX_LENGTH 100
 #define PLUGIN_MANAGER_FILENAME "plugin_manager.xml"
@@ -60,12 +60,20 @@ PluginManager::PluginManager() {
 }
 
 PluginManager::~PluginManager() {
-   std::lock_guard<std::mutex> lock(mPluginManagerMutex);
-   deinitStreamPlugins();
-   deinitSessionPlugins();
-   deinitDevicePlugins();
-   deinitControlPlugins();
-   deinitConfigPlugins();
+   {
+       std::lock_guard<std::mutex> lock(mPluginManagerMutex);
+       deinitStreamPlugins();
+       deinitSessionPlugins();
+       deinitDevicePlugins();
+       deinitControlPlugins();
+       deinitConfigPlugins();
+   }
+   delete &registeredStreams;
+   delete &registeredSessions;
+   delete &registeredDevices;
+   delete &registeredControls;
+   delete &registeredConfigs;
+   delete &mPluginManagerMutex;
 }
 
 void PluginManager::deinitPluginItems(std::vector<pm_item_t>& items) {
@@ -271,6 +279,7 @@ void PluginManager::startElement(void* userData, const char* name, const char** 
         PAL_DBG(LOG_TAG, "enter");
 
         // Extract attributes
+        memset(&item, 0, sizeof(pm_item_t));
         for (int i = 0; attrs[i]; i += 2) {
             if (strcmp(attrs[i], "name") == 0){
                 item.keyNames.push_back(attrs[i + 1]);

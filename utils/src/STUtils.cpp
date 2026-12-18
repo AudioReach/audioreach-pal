@@ -87,6 +87,8 @@ void STUtilsDeinit() {
         vui_switch_mutex_.unlock();
         if (vui_deferred_switch_thread_.joinable())
             vui_deferred_switch_thread_.join();
+        /* a later STUtilsInit() starts the thread again */
+        vui_switch_thread_exit_ = false;
         PAL_DBG(LOG_TAG, "VoiceUI deferred switch thread joined");
     }
 #ifndef VUI_DMGR_AUDIO_UNSUPPORTED

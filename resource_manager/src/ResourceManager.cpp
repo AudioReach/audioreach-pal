@@ -5058,6 +5058,11 @@ void ResourceManager::deinit()
     struct pal_device dattr{};
     std::shared_ptr<Device> dev = nullptr;
 
+#ifndef SOUND_TRIGGER_FEATURES_DISABLED
+    /* init() starts the voice UI deferred switch thread, stop it here */
+    STUtilsDeinit();
+#endif
+
     mixerClosed.store(true, std::memory_order_release);
     if (audio_virt_mixer) {
         struct mixer_ctl *wake_ctl = mixer_get_ctl_by_name(

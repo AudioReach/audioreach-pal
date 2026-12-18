@@ -27,8 +27,7 @@ AC_PROG_MAKE_SET
 PKG_PROG_PKG_CONFIG
 
 AC_CONFIG_FILES([ \
-        Makefile \
-        pal-headers.pc
+        Makefile
         ])
 
 AC_OUTPUT

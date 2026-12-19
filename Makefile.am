@@ -142,6 +142,8 @@ libaudioreach_pal_la_list      = ./configs/qcom/IoT/qcm6490/usecaseKvManager.xml
                       ./configs/qcom/IoT/qcs6490/resourcemanager_QCS6490_RB3Gen2.xml \
                       ./configs/qcom/IoT/qcs9075/mixer_paths_LEMANS_EVK.xml \
                       ./configs/qcom/IoT/qcs9075/resourcemanager_LEMANS_EVK.xml \
+                      ./configs/qcom/IoT/qcs9075/mixer_paths_LEMANS_DRACO_EVK.xml \
+                      ./configs/qcom/IoT/qcs9075/resourcemanager_LEMANS_DRACO_EVK.xml \
                       ./configs/qcom/IoT/shikra/mixer_paths_shikra_cqs_evk.xml \
                       ./configs/qcom/IoT/shikra/resourcemanager_shikra_cqs_evk.xml \
                       ./configs/qcom/IoT/shikra/mixer_paths_shikra_iqs_evk.xml \
@@ -190,6 +192,8 @@ install-data-hook:
 	ln -sf resourcemanager_QCS6490_RB3Gen2.xml $(DESTDIR)$(root_etcdir)/resourcemanager_QCM6490_IDP.xml
 	chmod  go+r $(DESTDIR)$(root_etcdir)/mixer_paths_LEMANS_EVK.xml
 	chmod  go+r $(DESTDIR)$(root_etcdir)/resourcemanager_LEMANS_EVK.xml
+	chmod  go+r $(DESTDIR)$(root_etcdir)/mixer_paths_LEMANS_DRACO_EVK.xml
+	chmod  go+r $(DESTDIR)$(root_etcdir)/resourcemanager_LEMANS_DRACO_EVK.xml
 	chmod  go+r $(DESTDIR)$(root_etcdir)/mixer_paths_shikra_cqs_evk.xml
 	chmod  go+r $(DESTDIR)$(root_etcdir)/resourcemanager_shikra_cqs_evk.xml
 	chmod  go+r $(DESTDIR)$(root_etcdir)/mixer_paths_shikra_iqs_evk.xml

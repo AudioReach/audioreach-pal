@@ -67,7 +67,6 @@
 #include "aptx_adaptive_encoder_api.h"
 #include "Stream.h"
 #include "PalCommon.h"
-#include "gsl_intf.h"
 
 #if defined(FEATURE_IPQ_OPENWRT) || defined(LINUX_ENABLED)
 #define USECASE_XML_FILE "/etc/usecaseKvManager.xml"
@@ -1538,12 +1537,12 @@ int PayloadBuilder::payloadACDBTunnelParam(uint8_t **alsaPayload,
 
     // multipl param check by param id
     dataLength = sizeof(struct agm_acdb_param) +
-                    acdbParam->num_kvs * sizeof(struct gsl_key_value_pair);
+                    acdbParam->num_kvs * sizeof(struct agm_key_value);
     effectCustomPayload = (pal_effect_custom_payload_t *)
                                 ((uint8_t *)acdbParam + dataLength);
     PAL_DBG(LOG_TAG, "first param id = 0x%x", effectCustomPayload->paramId);
     // step 1: get param data size = blob size - kv size - param id size
-    __builtin_add_overflow(acdbParam->num_kvs * sizeof(struct gsl_key_value_pair),
+    __builtin_add_overflow(acdbParam->num_kvs * sizeof(struct agm_key_value),
                              sizeof(pal_effect_custom_payload_t), &checkSum);
     __builtin_sub_overflow(acdbParam->blob_size, checkSum, &payloadSize);
     PAL_DBG(LOG_TAG, "payloadSize = 0x%x", payloadSize);
@@ -1555,14 +1554,14 @@ int PayloadBuilder::payloadACDBTunnelParam(uint8_t **alsaPayload,
         payloadACDBTunnelInfo = (struct agm_acdb_tunnel_param *)calloc(1,
             sizeof(struct agm_acdb_tunnel_param) +
             (acdbParam->num_kvs + appendSampleRateInCKV + acdbGKVSet.size()) *
-            sizeof(struct gsl_key_value_pair) +
+            sizeof(struct agm_key_value) +
             sizeof(struct apm_module_param_data_t) + paddedPayloadSize);
     } else {
         PAL_INFO(LOG_TAG, "This is multiple parameter case.");
         payloadACDBTunnelInfo = (struct agm_acdb_tunnel_param *)calloc(1,
             sizeof(struct agm_acdb_tunnel_param) +
             (acdbParam->num_kvs + appendSampleRateInCKV + acdbGKVSet.size()) *
-            sizeof(struct gsl_key_value_pair) +
+            sizeof(struct agm_key_value) +
             sizeof(struct apm_module_param_data_t) + payloadSize * 2);
     }
 
@@ -1579,7 +1578,7 @@ int PayloadBuilder::payloadACDBTunnelParam(uint8_t **alsaPayload,
 
     // copy gkv
     offset = sizeof(struct agm_acdb_tunnel_param);
-    dataLength = acdbGKVSet.size() * sizeof(struct gsl_key_value_pair);
+    dataLength = acdbGKVSet.size() * sizeof(struct agm_key_value);
     ptrDst = (uint8_t *)payloadACDBTunnelInfo + offset;
     ptr = (uint32_t *)ptrDst;
     for (const auto& ele: acdbGKVSet) {
@@ -1589,7 +1588,7 @@ int PayloadBuilder::payloadACDBTunnelParam(uint8_t **alsaPayload,
 
     // copy tkv or ckv
     offset += dataLength;
-    dataLength = acdbParam->num_kvs * sizeof(struct gsl_key_value_pair);
+    dataLength = acdbParam->num_kvs * sizeof(struct agm_key_value);
     ptrDst = (uint8_t *)payloadACDBTunnelInfo + offset;
     ptrSrc = (uint8_t *)acdbParam + sizeof(struct agm_acdb_param);
     ar_mem_cpy(ptrDst, dataLength, acdbParam->blob, dataLength);
@@ -1598,14 +1597,14 @@ int PayloadBuilder::payloadACDBTunnelParam(uint8_t **alsaPayload,
     offset += dataLength;
     payloadACDBTunnelInfo->num_kvs += appendSampleRateInCKV;
     if (appendSampleRateInCKV) {
-        dataLength = sizeof(struct gsl_key_value_pair);
+        dataLength = sizeof(struct agm_key_value);
         ptrDst = (uint8_t *)payloadACDBTunnelInfo + offset;
         ptr = (uint32_t *)ptrDst;
         *ptr++ = SAMPLINGRATE;
         *ptr = sampleRate;
         header = (struct apm_module_param_data_t *)(
                     (uint8_t *)payloadACDBTunnelInfo +
-                    offset + sizeof(struct gsl_key_value_pair));
+                    offset + sizeof(struct agm_key_value));
     } else {
         dataLength = 0;
         header = (struct apm_module_param_data_t *)
@@ -1634,7 +1633,7 @@ int PayloadBuilder::payloadACDBTunnelParam(uint8_t **alsaPayload,
         *size = offset;
         *alsaPayload = (uint8_t *)payloadACDBTunnelInfo;
         payloadACDBTunnelInfo->blob_size = (payloadACDBTunnelInfo->num_gkvs +
-            payloadACDBTunnelInfo->num_kvs) * sizeof(struct gsl_key_value_pair)
+            payloadACDBTunnelInfo->num_kvs) * sizeof(struct agm_key_value)
             + sizeof(struct apm_module_param_data_t) + paddedPayloadSize;
     } else {
         PAL_INFO(LOG_TAG, "This is multiple param case.");
@@ -1678,7 +1677,7 @@ int PayloadBuilder::payloadACDBTunnelParam(uint8_t **alsaPayload,
 
         payloadACDBTunnelInfo->blob_size =
             (payloadACDBTunnelInfo->num_kvs + payloadACDBTunnelInfo->num_gkvs)
-            * sizeof(struct gsl_key_value_pair)
+            * sizeof(struct agm_key_value)
             + totalPaddedSize;
 
         offset += totalPaddedSize;

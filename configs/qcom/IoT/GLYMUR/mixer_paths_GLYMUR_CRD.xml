@@ -480,7 +480,11 @@
     </path>
 
     <path name="headset-mic">
-        <path name="amic2" />
+        <ctl name="TX DEC0 MUX" value="SWR_MIC" />
+        <ctl name="TX SMIC MUX0" value="SWR_MIC0" />
+        <ctl name="TX_AIF1_CAP Mixer DEC0" value="1" />
+        <ctl name="DEC0 MODE" value="ADC_DEFAULT" />
+        <ctl name="TX_DEC0 Volume" value="84" />
     </path>
 
     <path name="usb-headphones">

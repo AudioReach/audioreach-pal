@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+* Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+* SPDX-License-Identifier: BSD-3-Clause-Clear
+*
+* ATS Media Control Service (libmcs) device definitions for LEMANS EVK.
+* File name must follow PAL's sound-card rule: mcs_defs_<card extn>.xml,
+* same extension as resourcemanager_LEMANS_EVK.xml / mixer_paths_LEMANS_EVK.xml.
+-->
+
+<mcs_defs>
+        <!-- PCM front ends owned by MCS. Must be listed in
+             "mcs_reserved_fe_ids" of resourcemanager_LEMANS_EVK.xml so that
+             PAL (PipeWire) never allocates them. Comma separated, first
+             entry is used by the v1 PLAY/REC commands. -->
+        <mcs_fe_ids playback="110" record="111"/>
+
+        <device>
+            <!-- SPEAKER -->
+            <id>0xA2000001</id>
+            <snd_device_name>speaker</snd_device_name>
+            <back_end_name>MI2S-LPAIF_SDR-RX-PRIMARY</back_end_name>
+            <usecase>
+            <!-- PCM_LL_PLAYBACK -->
+                <type>0xA100000E</type>
+            </usecase>
+        </device>
+        <device>
+            <!-- SPEAKER MIC -->
+            <id>0xA3000001</id>
+            <snd_device_name>speaker-mic</snd_device_name>
+            <back_end_name>MI2S-LPAIF_SDR-TX-TERTIARY</back_end_name>
+            <usecase>
+            <!-- PCM_RECORD -->
+                <type>0xB1000001</type>
+            </usecase>
+        </device>
+        <device>
+            <!-- HANDSET MIC (same physical path as speaker-mic on EVK) -->
+            <id>0xA3000004</id>
+            <snd_device_name>speaker-mic</snd_device_name>
+            <back_end_name>MI2S-LPAIF_SDR-TX-TERTIARY</back_end_name>
+            <usecase>
+            <!-- PCM_RECORD -->
+                <type>0xB1000001</type>
+            </usecase>
+        </device>
+</mcs_defs>

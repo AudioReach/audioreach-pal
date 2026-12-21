@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: BSD-3-Clause-Clear -->
+<mixer>
+    <path name="headphones">
+        <ctl name="Headphone Playback Volume" value="2 2" />
+        <ctl name="Headphone Mixer Volume" value="11 11" />
+        <ctl name="DAC Playback Volume" value="192 192" />
+        <ctl name="Left Headphone Mixer Left DAC Switch" value="1" />
+        <ctl name="Right Headphone Mixer Right DAC Switch" value="1" />
+    </path>
+    <path name="headset-mic">
+        <ctl name="Differential Mux" value="lin2-rin2" />
+        <ctl name="Digital Mic Mux" value="dmic disable" />
+        <ctl name="ADC Capture Volume" value="192" />
+        <ctl name="ADC PGA Gain Volume" value="7" />
+        <ctl name="ALC Capture Switch" value="0" />
+    </path>
+    <path name="hdmi-out" />
+    <path name="PM_QOS_Vote" />
+</mixer>

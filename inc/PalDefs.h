@@ -1259,6 +1259,7 @@ enum BeCtrlsIndex {
     BE_MEDIAFMT,
     BE_SETPARAM,
     BE_GROUP_ATTR,
+    BE_CODEC_PREPARE_EARLY,
     BE_MAX_NUM_MIXER_CONTROLS,
 };
 
@@ -1277,6 +1278,7 @@ static const char *beCtrlNames[] = {
     " rate ch fmt",
     " setParam",
     " grp config",
+    " prepEarly",
 };
 
 #define PAL_SOUND_TRIGGER_MAX_STRING_LEN 64 /* max length of strings in properties or descriptor structs */

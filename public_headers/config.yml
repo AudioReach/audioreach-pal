@@ -5,10 +5,6 @@ branches:
     modes:
       blocking:
         headers:
-          - inc/PalDefs.h
-          - inc/PalApi.h
-          - device/inc/Device.h
-          - session/inc/Session.h
-          - stream/inc/Stream.h
+          - inc/PalARDefs.h
 abi_checks:
   - path: build/usr/lib/libaudioreach-pal.so

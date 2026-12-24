@@ -2240,6 +2240,16 @@ bool ResourceManager::getEcRefStatus(pal_stream_type_t tx_streamtype,pal_stream_
     return ecref_status;
 }
 
+bool ResourceManager::getCodecPrepareEarly(int deviceId)
+{
+    for (size_t i = 0; i < deviceInfo.size(); i++) {
+        if (deviceInfo[i].deviceId == deviceId)
+            return deviceInfo[i].codecPrepareEarly;
+    }
+
+    return false;
+}
+
 void ResourceManager::getDeviceInfo(pal_device_id_t deviceId, pal_stream_type_t type, std::string key, struct pal_device_info *devinfo)
 {
     bool found = false;
@@ -8987,6 +8997,7 @@ void ResourceManager::process_device_info(struct xml_userdata *data, const XML_C
         .bitFormatSupported = PAL_AUDIO_FMT_PCM_S16_LE,
         .ec_enable = true,
         .is32BitSupported = false,
+        .codecPrepareEarly = false,
     };
     int size = 0 , sizeusecase = 0, sizecustomconfig = 0;
 
@@ -9055,6 +9066,10 @@ void ResourceManager::process_device_info(struct xml_userdata *data, const XML_C
             size = deviceInfo.size() - 1;
             if (atoi(data->data_buf))
                 deviceInfo[size].is32BitSupported = true;
+        } else if (!strcmp(tag_name, "codec_prepare_early")) {
+            size = deviceInfo.size() - 1;
+            if (atoi(data->data_buf))
+                deviceInfo[size].codecPrepareEarly = true;
         } else if (!strcmp(tag_name, "cps_mode")) {
             cpsMode = atoi(data->data_buf);
         } else if (!strcmp(tag_name, "wsa_used")) {

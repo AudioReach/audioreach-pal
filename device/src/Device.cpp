@@ -1069,6 +1069,22 @@ int Device::setMediaConfig(std::shared_ptr<ResourceManager> rmHandle,
                      aif_media_config[0], aif_media_config[1],
                      aif_media_config[2], aif_media_config[3]);
 
-    return mixer_ctl_set_array(ctl, &aif_media_config,
-                               sizeof(aif_media_config)/sizeof(aif_media_config[0]));
+    status = mixer_ctl_set_array(ctl, &aif_media_config,
+                                 sizeof(aif_media_config)/sizeof(aif_media_config[0]));
+    if (status)
+        return status;
+
+    if (rmHandle->getCodecPrepareEarly(dAttr->id)) {
+        ctl = getBeMixerControl(mixerHandle, backEndName, BE_CODEC_PREPARE_EARLY);
+        if (!ctl) {
+            PAL_ERR(LOG_TAG, "invalid mixer control: %s %s", backEndName.c_str(),
+                    beCtrlNames[BE_CODEC_PREPARE_EARLY]);
+            return -EINVAL;
+        }
+
+        PAL_DBG(LOG_TAG, "setting codec_prepare_early for %s", backEndName.c_str());
+        status = mixer_ctl_set_value(ctl, 0, 1);
+    }
+
+    return status;
 }

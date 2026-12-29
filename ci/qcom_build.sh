@@ -16,7 +16,16 @@ fi
 
 echo "Running build script..."
 # Build/Compile audioreach-pal
-source ${GITHUB_WORKSPACE}/install/environment-setup-armv8-2a-qcom-linux
+# One script for every Qualcomm target: the SDK of the target (armv8-2a or
+# armv8-6a) has a single environment-setup file
+env_setup=("${GITHUB_WORKSPACE}"/install/environment-setup-*-qcom-linux)
+if [ "${#env_setup[@]}" -ne 1 ] || [ ! -f "${env_setup[0]}" ]; then
+    echo "Expected one environment-setup file in ${GITHUB_WORKSPACE}/install"
+    exit 1
+fi
+source "${env_setup[0]}"
+# Build the pull requests named by "Depends-on:" (see ci/DEPENDS_ON.md)
+source "$(dirname "${BASH_SOURCE[0]}")/depends_on.sh"
 
 # make sure we are in the right directory
 cd ${GITHUB_WORKSPACE}
@@ -33,6 +42,6 @@ autoreconf -Wcross --verbose --install --force --exclude=autopoint
 autoconf --force
 
 # Run the configure script with the specified arguments
-./configure ${BUILD_ARGS} --with-glib --with-syslog
+./configure ${BUILD_ARGS} --with-glib --with-syslog --enable-upstream-support=yes
 # make
 make DESTDIR=${GITHUB_WORKSPACE}/build install

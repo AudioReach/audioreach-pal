@@ -650,6 +650,7 @@ protected:
     static struct audio_route* audio_route;
     static struct audio_mixer* audio_virt_mixer;
     static struct audio_mixer* audio_hw_mixer;
+    static std::string usecaseXmlFile;
     static std::vector <int> streamTag;
     static std::vector <int> streamPpTag;
     static std::vector <int> mixerTag;
@@ -774,6 +775,7 @@ public:
     static int init();
     static void deinit();
     static std::shared_ptr<ResourceManager> getInstance();
+    static const std::string& getUsecaseXmlFile() { return usecaseXmlFile; }
     static int XmlParser(std::string xmlFile);
     static void updatePcmId(int32_t deviceId, int32_t pcmId);
     static void updateLinkName(int32_t deviceId, std::string linkName);

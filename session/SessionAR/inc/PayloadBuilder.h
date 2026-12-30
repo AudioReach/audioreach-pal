@@ -184,6 +184,7 @@ struct user_xml_data{
     bool is_parsing_streampps;
     bool is_parsing_devices;
     bool is_parsing_devicepps;
+    bool is_card_config;
 };
 class SessionGsl;
 
@@ -194,6 +195,7 @@ protected:
    static std::vector<allKVs> all_streampps;
    static std::vector<allKVs> all_devices;
    static std::vector<allKVs> all_devicepps;
+   static int parseUsecaseXml(const char *path, bool isCardConfig);
    static bool isInitialized;
    void *customPayload;
    size_t customPayloadSize;

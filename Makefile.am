@@ -174,6 +174,11 @@ libaudioreach_pal_la_list      = ./configs/qcom/IoT/qcm6490/usecaseKvManager.xml
 # install essential xml files under /etc
 root_etcdir      = "/etc"
 root_etc_SCRIPTS = $(libaudioreach_pal_la_list)
+
+dist_root_etc_DATA = ./configs/qcom/IoT/qcs6490/mixer_paths_QCS6490_Thundercomm_RubikPi3.xml \
+                     ./configs/qcom/IoT/qcs6490/resourcemanager_QCS6490_Thundercomm_RubikPi3.xml \
+                     ./configs/qcom/IoT/qcs6490/usecaseKvManager_QCS6490_Thundercomm_RubikPi3.xml
+
 install-data-hook:
 	chmod  go+r $(DESTDIR)$(root_etcdir)/mixer_paths_MONACO_EVK.xml
 	chmod  go+r $(DESTDIR)$(root_etcdir)/resourcemanager_MONACO_EVK.xml

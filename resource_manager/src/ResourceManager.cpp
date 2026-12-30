@@ -432,6 +432,7 @@ bool ResourceManager::isBitWidthSupported(uint32_t bitWidth)
 }
 
 std::shared_ptr<ResourceManager> ResourceManager::rm = nullptr;
+std::string ResourceManager::usecaseXmlFile;
 std::vector <int> ResourceManager::streamTag = {0};
 std::vector <int> ResourceManager::streamPpTag = {0};
 std::vector <int> ResourceManager::mixerTag = {0};
@@ -1572,6 +1573,8 @@ int ResourceManager::init_audio()
     getFileNameExtn(snd_card_name, file_name_extn, file_name_extn_wo_variant);
 
     getVendorConfigPath(vendor_config_path, sizeof(vendor_config_path));
+    usecaseXmlFile = std::string(vendor_config_path) + "/usecaseKvManager_" +
+                     file_name_extn + XML_FILE_EXT;
 
     /* Get path for platorm_info_xml_path_name in vendor */
     snprintf(mixer_xml_file, sizeof(mixer_xml_file),

@@ -1223,6 +1223,25 @@ void PayloadBuilder:: processKVSelectorData(struct user_xml_data *data,
     }
 }
 
+static void addKVMapping(std::vector<allKVs> &mappings, const allKVs &entry,
+                         bool isCardConfig)
+{
+    if (isCardConfig) {
+        // Replace the entire selector list for each overridden ID. Other
+        // IDs in a shared default entry must keep their original mapping.
+        for (auto &mapping : mappings) {
+            auto &ids = mapping.id_type;
+            for (int id : entry.id_type)
+                ids.erase(std::remove(ids.begin(), ids.end(), id), ids.end());
+        }
+        mappings.erase(
+            std::remove_if(mappings.begin(), mappings.end(),
+                           [](const allKVs &kv) { return kv.id_type.empty(); }),
+            mappings.end());
+    }
+    mappings.push_back(entry);
+}
+
 void PayloadBuilder:: processKVTypeData(struct user_xml_data *data,const XML_Char **attr)
 {
     struct allKVs sdTypeKV = {};
@@ -1239,10 +1258,10 @@ void PayloadBuilder:: processKVTypeData(struct user_xml_data *data,const XML_Cha
                 PAL_DBG(LOG_TAG, "type name:%s", typeNames[i].c_str());
             }
             if (data->tag == TAG_STREAM_SEL) {
-                all_streams.push_back(sdTypeKV);
+                addKVMapping(all_streams, sdTypeKV, data->is_card_config);
                 PAL_DBG(LOG_TAG, "stream types all_size: %zu", all_streams.size());
             } else if (data->tag == TAG_STREAMPP_SEL) {
-                all_streampps.push_back(sdTypeKV);
+                addKVMapping(all_streampps, sdTypeKV, data->is_card_config);
                 PAL_DBG(LOG_TAG, "streampp types all_size: %zu", all_streampps.size());
             }
         }
@@ -1257,10 +1276,10 @@ void PayloadBuilder:: processKVTypeData(struct user_xml_data *data,const XML_Cha
                 PAL_DBG(LOG_TAG, "device ID name:%s", typeNames[i].c_str());
             }
             if (data->tag == TAG_DEVICE_SEL) {
-                all_devices.push_back(sdTypeKV);
+                addKVMapping(all_devices, sdTypeKV, data->is_card_config);
                 PAL_DBG(LOG_TAG, " device types all_size: %zu", all_devices.size());
             } else if (data->tag == TAG_DEVICEPP_SEL ) {
-                all_devicepps.push_back(sdTypeKV);
+                addKVMapping(all_devicepps, sdTypeKV, data->is_card_config);
                 PAL_DBG(LOG_TAG, "devicepp types all_size: %zu", all_devicepps.size() );
             }
         }
@@ -1394,71 +1413,81 @@ void PayloadBuilder::handleData(void *userdata, const char *s, int len)
    }
 }
 
+int PayloadBuilder::parseUsecaseXml(const char *path, bool isCardConfig)
+{
+    struct user_xml_data tag_data = {};
+    FILE *file = fopen(path, "r");
+    if (!file) {
+        int error = errno;
+        if (isCardConfig && error == ENOENT)
+            return 0;
+
+        PAL_ERR(LOG_TAG, "Failed to open %s: %s", path, strerror(error));
+        return -error;
+    }
+
+    PAL_INFO(LOG_TAG, "XML parsing started %s", path);
+    XML_Parser parser = XML_ParserCreate(NULL);
+    if (!parser) {
+        fclose(file);
+        return -ENOMEM;
+    }
+
+    tag_data.is_card_config = isCardConfig;
+    XML_SetUserData(parser, &tag_data);
+    XML_SetElementHandler(parser, startTag, endTag);
+    XML_SetCharacterDataHandler(parser, handleData);
+
+    int ret = 0;
+    while (true) {
+        void *buf = XML_GetBuffer(parser, 1024);
+        if (!buf) {
+            ret = -ENOMEM;
+            break;
+        }
+
+        size_t bytes_read = fread(buf, 1, 1024, file);
+        if (ferror(file)) {
+            PAL_ERR(LOG_TAG, "Failed to read %s", path);
+            ret = -EIO;
+            break;
+        }
+
+        if (XML_ParseBuffer(parser, bytes_read, bytes_read == 0) == XML_STATUS_ERROR) {
+            PAL_ERR(LOG_TAG, "Failed to parse %s: %s", path,
+                    XML_ErrorString(XML_GetErrorCode(parser)));
+            ret = -EINVAL;
+            break;
+        }
+        if (bytes_read == 0)
+            break;
+    }
+
+    XML_ParserFree(parser);
+    fclose(file);
+    return ret;
+}
+
 int PayloadBuilder::init()
 {
-    XML_Parser parser;
-    FILE *file = NULL;
-    int ret = 0;
-    int bytes_read;
-    void *buf = NULL;
-    struct user_xml_data tag_data;
-
     std::lock_guard<std::mutex> lck(mInitMutex);
-    if (!isInitialized) {
-        memset(&tag_data, 0, sizeof(tag_data));
-        all_streams.clear();
-        all_streampps.clear();
-        all_devices.clear();
-        all_devicepps.clear();
+    if (isInitialized)
+        return 0;
 
-        PAL_INFO(LOG_TAG, "XML parsing started %s", USECASE_XML_FILE);
-        file = fopen(USECASE_XML_FILE, "r");
-        if (!file) {
-            PAL_ERR(LOG_TAG, "Failed to open xml");
-            ret = -EINVAL;
-            goto done;
-        }
+    all_streams.clear();
+    all_streampps.clear();
+    all_devices.clear();
+    all_devicepps.clear();
 
-        parser = XML_ParserCreate(NULL);
-        if (!parser) {
-            PAL_ERR(LOG_TAG, "Failed to create XML");
-            goto closeFile;
-        }
-        XML_SetUserData(parser,&tag_data);
-        XML_SetElementHandler(parser, startTag, endTag);
-        XML_SetCharacterDataHandler(parser, handleData);
+    int ret = parseUsecaseXml(USECASE_XML_FILE, false);
+    if (ret)
+        return ret;
 
-        while (1) {
-            buf = XML_GetBuffer(parser, 1024);
-            if (buf == NULL) {
-                PAL_ERR(LOG_TAG, "XML_Getbuffer failed");
-                ret = -EINVAL;
-                goto freeParser;
-            }
+    const auto &cardFile = ResourceManager::getUsecaseXmlFile();
+    if (!cardFile.empty())
+        ret = parseUsecaseXml(cardFile.c_str(), true);
 
-            bytes_read = fread(buf, 1, 1024, file);
-            if (bytes_read < 0) {
-                PAL_ERR(LOG_TAG, "fread failed");
-                ret = -EINVAL;
-                goto freeParser;
-            }
-
-            if (XML_ParseBuffer(parser, bytes_read, bytes_read == 0) == XML_STATUS_ERROR) {
-                PAL_ERR(LOG_TAG, "XML ParseBuffer failed ");
-                ret = -EINVAL;
-                goto freeParser;
-            }
-            if (bytes_read == 0)
-                break;
-        }
-
-        isInitialized = true;
-        freeParser:
-            XML_ParserFree(parser);
-        closeFile:
-            fclose(file);
-    }
-done:
+    isInitialized = (ret == 0);
     return ret;
 }
 

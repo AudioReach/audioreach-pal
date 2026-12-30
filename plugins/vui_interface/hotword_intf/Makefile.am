@@ -4,10 +4,13 @@ EXTRA_DIST = $(pkgconfig_DATA)
 
 AM_CPPFLAGS := @SPFHEADER_CFLAGS@
 AM_CPPFLAGS += -I $(top_srcdir)/api/vui-interface/
-AM_CPPFLAGS += @KVH2XML_CFLAGS@
 AM_CPPFLAGS += -I $(top_srcdir)/../../inc
 AM_CPPFLAGS += -I $(top_srcdir)/../../
 AM_CPPFLAGS += -I$(top_srcdir)/hotword_intf/inc
+
+AM_CPPFLAGS += @VUIINTERFACEHEADERS_CFLAGS@
+AM_CPPFLAGS += @KVH2XML_CFLAGS@
+AM_CPPFLAGS += @PALHEADERS_CFLAGS@
 
 hotword_intf_sources = $(top_srcdir)/hotword_intf/src/HotwordVA.cpp
 

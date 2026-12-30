@@ -17,9 +17,6 @@ AM_CPPFLAGS += -I $(top_srcdir)/inc
 AM_CPPFLAGS += -I $(top_srcdir)/
 
 AM_CPPFLAGS += $(SPF_CFLAGS)/
-AM_CPPFLAGS += $(ACDBDATA_CFLAGS)
-AM_CPPFLAGS += -I $(TOPDIR)/src/audio/mm-audio-headers/capiv2_api/
-AM_CPPFLAGS += -I $(TOPDIR)/system/media/audio_route/include/
 AM_CPPFLAGS += -I $(top_srcdir)/plugins/vui_interface/api/vui-interface
 
 
@@ -79,8 +76,14 @@ pal_sources = $(top_srcdir)/stream/src/Stream.cpp \
               $(top_srcdir)/utils/src/BTUtils.cpp
 
 endif
+
+if COMPILE_UVVOICECUE_FEATURES
+pal_sources += $(top_srcdir)/utils/src/UvVoiceCueUtils.cpp
+endif
+
 AM_CPPFLAGS += -D__unused=__attribute__\(\(__unused__\)\) -DLINUX_ENABLED
 AM_CPPFLAGS += -DCONFIG_GSL
+AM_CPPFLAGS += @UVVOICECUE_FEATURE_FLAGS@
 
 library_includedir = $(includedir)/pal
 lib_LTLIBRARIES     = libaudioreach-pal.la

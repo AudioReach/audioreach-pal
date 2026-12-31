@@ -3711,6 +3711,11 @@ void ResourceManager::mixerEventWaitThreadLoop(
         PAL_VERBOSE(LOG_TAG, "going to wait for event");
         ret = mixer_wait_event(mixer, -1);
         PAL_VERBOSE(LOG_TAG, "mixer_wait_event returns %d", ret);
+        if (__atomic_load_n(&mixerClosed, __ATOMIC_ACQUIRE)) {
+            PAL_INFO(LOG_TAG, "mixerClosed, closed mixerEventWaitThreadLoop");
+            return;
+        }
+
         if (ret <= 0) {
             PAL_DBG(LOG_TAG, "mixer_wait_event err! ret = %d", ret);
         } else if (ret > 0) {
@@ -3727,7 +3732,7 @@ void ResourceManager::mixerEventWaitThreadLoop(
                 PAL_DBG(LOG_TAG, "mixer_read failed, ret = %d", ret);
             }
         }
-        if (ResourceManager::mixerClosed) {
+        if (__atomic_load_n(&mixerClosed, __ATOMIC_ACQUIRE)) {
             PAL_INFO(LOG_TAG, "mixerClosed, closed mixerEventWaitThreadLoop");
             return;
         }
@@ -5049,15 +5054,30 @@ int ResourceManager::getPcmDeviceId(int deviceId)
 void ResourceManager::deinit()
 {
     card_status_t state = CARD_STATUS_NONE;
+    std::string wakeMixerName = "wakeupMixerEvent";
+    struct pal_device dattr{};
+    std::shared_ptr<Device> dev = nullptr;
 
-    mixerClosed = true;
+#ifndef SOUND_TRIGGER_FEATURES_DISABLED
+    /* init() starts the voice UI deferred switch thread, stop it here */
+    STUtilsDeinit();
+#endif
+
+    __atomic_store_n(&mixerClosed, true, __ATOMIC_RELEASE);
+    if (audio_virt_mixer) {
+        struct mixer_ctl *wake_ctl = mixer_get_ctl_by_name(
+            audio_virt_mixer, wakeMixerName.c_str());
+        if (wake_ctl)
+            mixer_ctl_set_value(wake_ctl, 0, 1);
+    }
+
+    if (mixerEventTread.joinable()) {
+        mixerEventTread.join();
+    }
     mixer_close(audio_virt_mixer);
     mixer_close(audio_hw_mixer);
     if (audio_route) {
        audio_route_free(audio_route);
-    }
-    if (mixerEventTread.joinable()) {
-        mixerEventTread.join();
     }
     PAL_DBG(LOG_TAG, "Mixer event thread joined");
     if (sndmon)
@@ -5071,7 +5091,8 @@ void ResourceManager::deinit()
     cvMutex.unlock();
     cv.notify_all();
 
-    workerThread.join();
+    if (workerThread.joinable())
+        workerThread.join();
     while (!msgQ.empty())
         msgQ.pop();
 
@@ -5080,6 +5101,17 @@ void ResourceManager::deinit()
         socPerithread.join();
     }
 #endif
+
+    // Wakeup Speaker Protection calibration thread
+    dattr.id = PAL_DEVICE_OUT_SPEAKER;
+    dev = Device::getInstance(&dattr, rm);
+    if (dev) {
+        pal_param_device_connection_t conn{};
+        dev->deinit(conn);
+    } else {
+        PAL_DBG(LOG_TAG, "Speaker instance not exist");
+    }
+
     deviceInfo.clear();
     listAllBackEndIds.clear();
     sndDeviceNameLUT.clear();

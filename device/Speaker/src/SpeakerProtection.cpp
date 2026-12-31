@@ -227,7 +227,28 @@ void SpeakerProtection::spkrCalibrateWait()
 {
     std::unique_lock<std::mutex> lock(cvMutex);
     cv.wait_for(lock,
-            std::chrono::milliseconds(WAKEUP_MIN_IDLE_CHECK));
+            std::chrono::milliseconds(WAKEUP_MIN_IDLE_CHECK),
+            [this] { return threadExit; });
+}
+
+void SpeakerProtection::spkrCalibrateSignalExit()
+{
+    {
+        std::lock_guard<std::mutex> lock(cvMutex);
+        threadExit = true;
+    }
+    cv.notify_all();
+
+    if (mCalThread.joinable() &&
+        mCalThread.get_id() != std::this_thread::get_id()) {
+        mCalThread.join();
+    }
+}
+
+int SpeakerProtection::deinit(pal_param_device_connection_t device_conn __unused)
+{
+    spkrCalibrateSignalExit();
+    return 0;
 }
 
 // Callback from DSP for Ressistance value

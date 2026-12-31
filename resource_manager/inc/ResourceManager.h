@@ -520,6 +520,7 @@ private:
     uint64_t onResourceAvailCookie;
 
     static bool isQmpEnabled;
+    /* accessed with the __atomic builtins, see mixerEventWaitThreadLoop */
     static bool mixerClosed;
     enum card_status_t cardState;
     //bool ssrStarted = false;

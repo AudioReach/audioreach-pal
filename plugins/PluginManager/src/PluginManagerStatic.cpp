@@ -64,12 +64,13 @@
 
 
 std::shared_ptr<PluginManager> PluginManager::pm = nullptr;
-std::mutex PluginManager::mPluginManagerMutex;
+std::mutex& PluginManager::mPluginManagerMutex = *new std::mutex();
 
 PluginManager::PluginManager() {
 }
 
 PluginManager::~PluginManager() {
+    delete &mPluginManagerMutex;
 }
 
 void PluginManager::deinitStreamPlugins(){

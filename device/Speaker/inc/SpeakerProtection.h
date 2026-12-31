@@ -234,6 +234,8 @@ public:
     void spkrCalibrationThread();
     virtual int getSpeakerTemperature(int spkr_pos);
     void spkrCalibrateWait();
+    void spkrCalibrateSignalExit();
+    int deinit(pal_param_device_connection_t device_conn) override;
     virtual int spkrStartCalibration() {return 0;};
     void speakerProtectionInit();
     void speakerProtectionDeinit();

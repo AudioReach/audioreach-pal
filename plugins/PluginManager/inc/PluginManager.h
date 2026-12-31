@@ -24,12 +24,12 @@ typedef struct {
 class PluginManager
 {
     private:
-        static std::mutex mPluginManagerMutex;
-        static std::vector<pm_item_t> registeredStreams;
-        static std::vector<pm_item_t> registeredSessions;
-        static std::vector<pm_item_t> registeredDevices;
-        static std::vector<pm_item_t> registeredControls;
-        static std::vector<pm_item_t> registeredConfigs;
+        static std::mutex& mPluginManagerMutex;
+        static std::vector<pm_item_t>& registeredStreams;
+        static std::vector<pm_item_t>& registeredSessions;
+        static std::vector<pm_item_t>& registeredDevices;
+        static std::vector<pm_item_t>& registeredControls;
+        static std::vector<pm_item_t>& registeredConfigs;
         void deinitPluginItems(std::vector<pm_item_t>& items);
         void deinitStreamPlugins();
         void deinitSessionPlugins();

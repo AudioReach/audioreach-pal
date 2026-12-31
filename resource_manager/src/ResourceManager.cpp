@@ -444,6 +444,7 @@ std::mutex ResourceManager::mActiveStreamMutex;
 std::mutex ResourceManager::mSleepMonitorMutex;
 std::mutex ResourceManager::mListFrontEndsMutex;
 std::vector <int> ResourceManager::listAllFrontEndIds = {0};
+std::vector <int> ResourceManager::mcsReservedFeIds;
 std::map<std::string, std::vector <int>> ResourceManager::frontEndIdMap;
 std::vector <std::string> ResourceManager::usb_vendor_uuid_list = {""};
 struct audio_mixer* ResourceManager::audio_virt_mixer = NULL;
@@ -884,6 +885,17 @@ void ResourceManager::constructFrontEndIdMap() {
                 key += "NonTunnel";
             else if (devInfo[i].sess_mode == NO_CONFIG)
                 key += "NoConfig";
+
+            /* FEs reserved for out-of-PAL clients (e.g. MCS) are kept out of
+             * the allocation pool, but still counted in listAllFrontEndIds so
+             * that NonTunnel session ids are not generated on top of them. */
+            if (std::find(mcsReservedFeIds.begin(), mcsReservedFeIds.end(),
+                          devInfo[i].deviceId) != mcsReservedFeIds.end()) {
+                PAL_INFO(LOG_TAG, "FE %d (%s) reserved for MCS, not added to PAL pool",
+                         devInfo[i].deviceId, key.c_str());
+                listAllFrontEndIds.push_back(devInfo[i].deviceId);
+                continue;
+            }
 
             //Check if the key value exists in the map already; if not add it to the map
             it = frontEndIdMap.find(key);
@@ -6603,6 +6615,8 @@ int ResourceManager::setConfigParams(struct str_parms *parms)
     ret = setUpdCustomGainParam(parms, value, len);
     ret = setDualMonoEnableParam(parms, value, len);
     ret = setSignalHandlerEnableParam(parms, value, len);
+    /* Not checking return value as this is optional */
+    setMcsReservedFeIdsParam(parms, value, len);
     ret = setMuxconfigEnableParam(parms, value, len);
     ret = setUpdDutyCycleEnableParam(parms, value, len);
     ret = setUpdVirtualPortParam(parms, value, len);
@@ -6624,6 +6638,38 @@ exit:
     if (kv_pairs != NULL)
         free(kv_pairs);
     return ret;
+}
+
+int ResourceManager::setMcsReservedFeIdsParam(struct str_parms *parms,
+                                               char *value, int len)
+{
+    int ret = -EINVAL;
+    char *saveptr = NULL;
+    char *tok = NULL;
+
+    if (!value || !parms)
+        return ret;
+
+    ret = str_parms_get_str(parms, AUDIO_PARAMETER_KEY_MCS_RESERVED_FE_IDS,
+                                value, len);
+    if (ret < 0)
+        return ret;
+
+    mcsReservedFeIds.clear();
+    for (tok = strtok_r(value, ", ", &saveptr); tok != NULL;
+         tok = strtok_r(NULL, ", ", &saveptr)) {
+        char *end = NULL;
+        long id = strtol(tok, &end, 0);
+        if (end == tok || *end != '\0' || id < 0) {
+            PAL_ERR(LOG_TAG, "invalid %s entry '%s', ignored",
+                    AUDIO_PARAMETER_KEY_MCS_RESERVED_FE_IDS, tok);
+            continue;
+        }
+        mcsReservedFeIds.push_back((int)id);
+        PAL_INFO(LOG_TAG, "FE id %ld reserved for MCS", id);
+    }
+    str_parms_del(parms, AUDIO_PARAMETER_KEY_MCS_RESERVED_FE_IDS);
+    return 0;
 }
 
 int ResourceManager::setLpiLoggingParams(struct str_parms *parms,

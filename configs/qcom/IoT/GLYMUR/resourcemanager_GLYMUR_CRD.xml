@@ -46,6 +46,9 @@
         <param key="upd_duty_cycle_enable" value="false" />
         <param key="dual_mono" value ="false" />
         <param key="signal_handler" value ="false" />
+        <!-- PCM front ends kept out of the PAL pool for the ATS Media Control
+             Service (libmcs). Must match <mcs_fe_ids> in mcs_defs_GLYMUR_CRD.xml -->
+        <param key="mcs_reserved_fe_ids" value="110,111" />
         <param key="device_mux_config" value ="false" />
         <param key="upd_virtual_port" value ="false" />
     </config_params>

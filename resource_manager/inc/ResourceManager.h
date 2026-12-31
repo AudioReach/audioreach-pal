@@ -470,6 +470,7 @@ struct deviceIn {
     pal_audio_fmt_t bitFormatSupported;
     bool ec_enable;
     bool is32BitSupported;
+    bool codecPrepareEarly;
     int pcm_id;
 };
 
@@ -731,6 +732,7 @@ public:
     /*getDeviceInfo - updates channels, fluence info of the device*/
     void getDeviceInfo(pal_device_id_t deviceId, pal_stream_type_t type,
                        std::string key, struct pal_device_info *devinfo);
+    bool getCodecPrepareEarly(int deviceId);
     bool getEcRefStatus(pal_stream_type_t tx_streamtype,pal_stream_type_t rx_streamtype);
     int32_t getVsidInfo(struct vsid_info  *info);
     int32_t getVolumeSetParamInfo(struct volume_set_param_info *volinfo);
